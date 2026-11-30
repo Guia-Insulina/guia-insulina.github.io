@@ -437,7 +437,7 @@ details.validation p{font-size:11px;color:#6e6247;margin:10px 0 0}
 
 <script>
 // Rotas reproduzidas das setas do ANEXO A - Fluxograma Geral de Acesso à Insulinoterapia no Pará.
-// Sem priorização entre CBAF e CEAF quando o documento apresenta rotas simultâneas.
+// Na IAAP, o CEAF aparece apenas quando o perfil já não estiver contemplado pelo CBAF.
 const CEAF_LINKS={
   // Link correto do resumo executivo: relação completa de medicamentos.
   medicines:'https://script.google.com/macros/s/AKfycbwbbCXmarsUXHnaG4l4womkX7SprfRd0jjDBOBARZixJ0mYpdDPxihXkaRArzbAHUs0cg/exec',
@@ -513,8 +513,10 @@ function routes(){
  const y=state.years, dm=state.dm;
  let found=[];
  if(state.analog==='IAAP'){
-  // A seta da IAAP leva ao CBAF para DM1 entre 2 e 17 anos e para DM1/DM2 a partir de 70 anos.
-  if((dm==='DM1'&&y>=2&&y<18)||(y>=70&&(dm==='DM1'||dm==='DM2')))found.push('CBAF');
+  const viaCbaf=(dm==='DM1'&&y>=2&&y<18)||(y>=70&&(dm==='DM1'||dm==='DM2'));
+  if(viaCbaf)found.push('CBAF');
+  // Quando o CBAF não contempla o perfil, DM1 acima de 2 anos segue pelo CEAF.
+  else if(dm==='DM1'&&y>2)found.push('CEAF');
   // A seta da IAAP leva à ACP para DM2 até 69 anos.
   if(dm==='DM2'&&y<=69)found.push('ACP');
  }else if(state.analog==='IAAR'){
@@ -567,6 +569,7 @@ function criteriaPage(){
  <section class="criteria-block"><h3>${ICONS.syringe} Insulinas humanas · NPH e Regular</h3><p><b>Via CBAF:</b> qualquer idade, com DM1 ou DM2.</p><p><b>Onde acessar:</b> na Unidade de Saúde mais próxima da sua residência (UBS).</p></section>
  <section class="criteria-block"><h3>${ICONS.timer} IAAP · Análogas de ação prolongada</h3><p class="criteria-meds">Ex.: glargina, degludeca, detemir</p><ul>
  <li><b>CBAF:</b> crianças e adolescentes com DM1, idade igual ou superior a 2 anos e inferior a 18 anos; pessoas com 70 anos ou mais, com DM1 ou DM2.</li>
+ <li><b>CEAF:</b> acima de 2 anos, com DM1 (CID E10.0 a E10.9), quando o perfil não estiver contemplado pelo CBAF (adultos de 18 a 69 anos).</li>
  <li><b>ACP:</b> até 69 anos, com DM2.</li></ul>
  </section>
  <section class="criteria-block"><h3>${ICONS.zap} IAAR · Análogas de ação rápida</h3><p class="criteria-meds">Ex.: asparte, glulisina, lispro</p><ul>
