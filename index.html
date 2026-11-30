@@ -510,8 +510,7 @@ function chooseCRS(v){state.crs=v;state.screen=6;render();}
 function routes(){
  if(state.family==='human')return ['CBAF'];
  if(state.family!=='analog'||state.years===null||!state.dm||!state.analog)return [];
- const y=state.years, m=state.months, dm=state.dm;
- const over1=y>1||(y===1&&m>0);
+ const y=state.years, dm=state.dm;
  let found=[];
  if(state.analog==='IAAP'){
   // A seta da IAAP leva ao CBAF para DM1 entre 2 e 17 anos e para DM1/DM2 a partir de 70 anos.
@@ -519,9 +518,9 @@ function routes(){
   // A seta da IAAP leva à ACP para DM2 até 69 anos.
   if(dm==='DM2'&&y<=69)found.push('ACP');
  }else if(state.analog==='IAAR'){
-  // A seta da IAAR leva ao CEAF para DM1 acima de 1 ano e à ACP para DM2 até 69 anos.
-  if(dm==='DM1'&&over1)found.push('CEAF');
-  if(dm==='DM2'&&y<=69)found.push('ACP');
+  // A seta da IAAR leva ao CEAF para DM1 a partir de 1 ano e à ACP para DM2 em qualquer idade.
+  if(dm==='DM1'&&y>=1)found.push('CEAF');
+  if(dm==='DM2')found.push('ACP');
  }
  return found;
 }
@@ -571,8 +570,8 @@ function criteriaPage(){
  <li><b>ACP:</b> até 69 anos, com DM2.</li></ul>
  </section>
  <section class="criteria-block"><h3>${ICONS.zap} IAAR · Análogas de ação rápida</h3><p class="criteria-meds">Ex.: asparte, glulisina, lispro</p><ul>
- <li><b>CEAF:</b> acima de 1 ano, com DM1 (CID E10.0 a E10.9).</li>
- <li><b>ACP:</b> até 69 anos, com DM2.</li></ul>
+ <li><b>CEAF:</b> a partir de 1 ano (idade igual ou superior), com DM1 (CID E10.0 a E10.9).</li>
+ <li><b>ACP:</b> qualquer idade, com DM2 (conforme bula).</li></ul>
  </section>
  <div class="inline-note"><b>Observação:</b> os critérios acima seguem o Anexo A do fluxograma do Estado do Pará. Em caso de dúvida sobre o seu caso específico, confirme na UBS ou na Secretaria Municipal de Saúde da sua região.</div>
  <div class="actions"><button class="btn btn-ghost" onclick="back()">← Voltar</button><button class="btn btn-primary" onclick="start()">Começar consulta →</button></div>`;
@@ -607,9 +606,9 @@ function render(){
   ${choice('Sim','Já está cadastrado no Hiperdia',ICONS.clipboardCheck,"chooseHiperdia('yes')")}${choice('Não','É novo usuário ou não possui cadastro',ICONS.userPlus,"chooseHiperdia('no')")}</div>${backBar()}`;return;
  }
  if(state.screen===5){
-  app.innerHTML=progress(4)+`<div class="step-tag">Etapa 4 · Acesso via ACP</div><h2>Onde é o atendimento? ${helpSpan('CRS','CRS — Centro Regional de Saúde: é a região do estado que organiza o atendimento em saúde e a distribuição de medicamentos. A UBS ou a Secretaria Municipal de Saúde da sua cidade informa qual é o seu.')}</h2><p class="lead">O PDF indica acesso via SMS nos CRS 1, 6 e 7; nos demais CRS, acesso na sede. Belém atende diretamente seus munícipes.</p><div class="choices">
-  ${choice('CRS 1, 6 e 7','Acesso via SMS. Belém atende diretamente seus munícipes.',ICONS.hospital,"chooseCRS('167')")}
-  ${choice('Demais CRS','Acesso na sede, conforme o fluxograma',ICONS.building,"chooseCRS('outros')")}
+  app.innerHTML=progress(4)+`<div class="step-tag">Etapa 4 · Acesso via ACP</div><h2>Onde é o atendimento? ${helpSpan('CRS','CRS — Centro Regional de Saúde: é a região do estado que organiza o atendimento em saúde e a distribuição de medicamentos. A UBS ou a Secretaria Municipal de Saúde da sua cidade informa qual é o seu.')}</h2><p class="lead">Acesso via Secretaria Municipal de Saúde (SMS) ou Centro Regional de Saúde (CRS), conforme o arranjo local. Belém atende diretamente seus próprios munícipes.</p><div class="choices">
+  ${choice('CRS 1, 6 e 7','Acesso via SMS ou CRS, conforme o arranjo local.',ICONS.hospital,"chooseCRS('167')")}
+  ${choice('Demais CRS','Acesso via SMS ou CRS, conforme o arranjo local.',ICONS.building,"chooseCRS('outros')")}
   ${choice('Não sei meu CRS','Veja a regra geral de atendimento',ICONS.circleHelp,"chooseCRS('naosei')")}</div>${backBar()}`;return;
  }
  if(state.screen===6){result();return;}
@@ -630,9 +629,9 @@ function docsHTML(items){return `<ul class="docs">${items.map((s,i)=>`<li><input
 function ageLabel(){const y=state.years,m=state.months;return `${y} ${y===1?'ano':'anos'}${m>0?` e ${m} ${m===1?'mês':'meses'}`:''}`;}
 function getACPPlace(){
  switch(state.crs){
-  case '167':return 'Acesso via Secretaria Municipal de Saúde (SMS) nos CRS 1, 6 e 7. Belém atende diretamente seus próprios munícipes.';
-  case 'outros':return 'Nos demais Centros Regionais de Saúde (CRS), acesso na sede, conforme o fluxograma.';
-  default:return 'Via SMS nos CRS 1*, 6 e 7; nos demais CRS, na sede. Belém atende diretamente seus munícipes.';
+  case '167':return 'Acesso via SMS ou CRS, conforme o arranjo local. Nos CRS 1, 6 e 7, o atendimento é via Secretaria Municipal de Saúde (SMS); Belém atende diretamente seus próprios munícipes.';
+  case 'outros':return 'Acesso via Secretaria Municipal de Saúde (SMS) ou Centro Regional de Saúde (CRS), conforme o arranjo local.';
+  default:return 'Acesso via Secretaria Municipal de Saúde (SMS) ou Centro Regional de Saúde (CRS), conforme o arranjo local. Belém atende diretamente seus próprios munícipes.';
  }
 }
 function routeCard(route){
