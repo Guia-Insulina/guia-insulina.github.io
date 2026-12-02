@@ -608,11 +608,23 @@ function render(){
   app.innerHTML=progress(4)+`<div class="step-tag">Etapa 4 · Documentação CBAF</div><h2>Já está cadastrado no Hiperdia?</h2><p class="lead">O fluxograma diferencia a lista de documentos para novos usuários e usuários já cadastrados.</p><div class="choices">
   ${choice('Sim','Já está cadastrado no Hiperdia',ICONS.clipboardCheck,"chooseHiperdia('yes')")}${choice('Não','É novo usuário ou não possui cadastro',ICONS.userPlus,"chooseHiperdia('no')")}</div>${backBar()}`;return;
  }
- if(state.screen===5){
-  app.innerHTML=progress(4)+`<div class="step-tag">Etapa 4 · Acesso via ACP</div><h2>Onde é o atendimento? ${helpSpan('CRS','CRS — Centro Regional de Saúde: é a região do estado que organiza o atendimento em saúde e a distribuição de medicamentos. A UBS ou a Secretaria Municipal de Saúde da sua cidade informa qual é o seu.')}</h2><p class="lead">Acesso via Secretaria Municipal de Saúde (SMS) ou Centro Regional de Saúde (CRS), conforme o arranjo local. Belém atende diretamente seus próprios munícipes.</p><div class="choices">
-  ${choice('CRS 1, 6 e 7','Acesso via SMS ou CRS, conforme o arranjo local.',ICONS.hospital,"chooseCRS('167')")}
-  ${choice('Demais CRS','Acesso via SMS ou CRS, conforme o arranjo local.',ICONS.building,"chooseCRS('outros')")}
-  ${choice('Não sei meu CRS','Veja a regra geral de atendimento',ICONS.circleHelp,"chooseCRS('naosei')")}</div>${backBar()}`;return;
+ if (state.screen === 5) {
+  app.innerHTML = progress(4) + `
+    <div class="step-tag">Etapa 4 · Atendimento via ACP</div>
+    <h2>Onde é o atendimento?</h2>
+
+    <div class="choices">
+      ${choice(
+        'Acesso via SMS ou CRS',
+        'conforme o arranjo local',
+        ICONS.hospital,
+        "chooseCRS('naosei')"
+      )}
+    </div>
+
+    ${backBar()}
+  `;
+  return;
  }
  if(state.screen===6){result();return;}
 }
