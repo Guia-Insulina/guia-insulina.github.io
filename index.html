@@ -591,7 +591,7 @@ function render(){
   if(state.family==='human')app.innerHTML=progress(2)+`<div class="step-tag">Etapa 2 · Humana</div><h2>Qual insulina humana?</h2><p class="lead">NPH e Regular possuem a mesma via CBAF no fluxograma.</p><div class="choices">
   ${choice('NPH','Insulina humana NPH',ICONS.syringe,"chooseHuman('NPH')")}${choice('Regular','Insulina humana Regular',ICONS.droplet,"chooseHuman('Regular')")}</div>${backBar()}`;
   else app.innerHTML=progress(2)+`<div class="step-tag">Etapa 2 · Análoga</div><h2>Qual a ação da insulina análoga?</h2><p class="lead">As rotas da IAAP e da IAAR são diferentes no fluxograma.</p><div class="choices">
-  ${choice('IAAP · Ação prolongada','Insulinas análogas de ação prolongada',ICONS.timer,"chooseAnalog('IAAP')")}${choice('IAAR · Ação rápida','Asparte, glulisina ou lispro',ICONS.zap,"chooseAnalog('IAAR')")}</div>${backBar()}`;
+  ${choice('IAAP · Ação prolongada','Deludeca,Determir,Glargina',ICONS.timer,"chooseAnalog('IAAP')")}${choice('IAAR · Ação rápida','Asparte, glulisina ou lispro',ICONS.zap,"chooseAnalog('IAAR')")}</div>${backBar()}`;
   return;
  }
  if(state.screen===3){
